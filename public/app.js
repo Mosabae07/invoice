@@ -100,7 +100,7 @@ function drawForm() {
   const host = $('form'), d = docs.find(d => d.id === current);
   if (!d) return host.replaceChildren(el('div', { className: 'empty' }, el('h2', { textContent: 'No invoices yet' }), el('p', { textContent: 'Add your own, or reload the samples.' })));
   const top = [el('h2', { textContent: d.values.vendor || d.name }), el('p', { className: 'sub', textContent: d.name })];
-  if (d.state !== 'done') return host.replaceChildren(...top, el('p', { textContent: d.state === 'failed' ? d.error : 'Reading…' }), d.state === 'failed' ? el('div', { className: 'go' }, el('button', { textContent: 'Remove', onclick: () => remove(d) })) : null);
+  if (d.state !== 'done') return host.replaceChildren(...top, el('p', { textContent: d.state === 'failed' ? d.error : 'Reading…' }), d.state === 'failed' ? el('div', { className: 'go' }, el('button', { textContent: 'Remove', onclick: () => remove(d) })) : '');
   const s = status(d), list = el('ul', { className: 'checks' }), go = el('div', { className: 'go' });
   const paintChecks = () => { const o = { stop: 0, warn: 1, note: 2, ok: 3 }; list.replaceChildren(...[...d.checks].sort((a, b) => o[a.level] - o[b.level]).map(c => el('li', { className: c.level, textContent: c.text }))); for (const [k] of FIELDS) { $('f-' + k)?.classList.toggle('bad', bad(d, k)); document.querySelector(`.box[data-k=${k}]`)?.classList.toggle('bad', bad(d, k)); } };
   const paintGo = () => { const s = status(d), b = (t, c, main) => el('button', { textContent: t, className: main ? 'main' : '', onclick: () => { d.choice = c; const next = c === 'accept' || c === 'skip' ? docs.find(o => status(o) === 'review' && o.id !== d.id) : null; if (next && filter !== 'ready') current = next.id; draw(); } });
