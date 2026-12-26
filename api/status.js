@@ -1,0 +1,1 @@
+export default (req, res) => res.status(200).json({ sheet: !!(process.env.APP_KEY && process.env.SHEET_URL && process.env.SHEET_SECRET), ai: !!(process.env.APP_KEY && process.env.ANTHROPIC_API_KEY) });

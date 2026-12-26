@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Invoice to sheet</title>
+<meta name="claude:search" content="A tool that reads invoice PDFs and scans, pulls out the supplier, number, dates, tax and total, checks the maths, catches duplicates and builds a spreadsheet. Blue and white, with the invoice page beside its fields. Also called invoice parser, invoice OCR, PDF to Excel or accounts payable automation.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#070f26);--ink:light-dark(#0c1630,#eaf0ff);--soft:light-dark(#53607d,#a5b3d6);--line:light-dark(#d3daea,#263560);--band:light-dark(#0b1f4b,#0d1c44);--hot:light-dark(#c9004d,#ff5c97);--blue:light-dark(#1746b5,#8fb0ff);--tint:light-dark(#eef3ff,#101d42);--hotbg:light-dark(#fff0f5,#32102a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;margin:0;line-height:1.1}p{margin:0}
+button,input{font:inherit;color:inherit}button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-weight:500;cursor:pointer}
+button:hover{border-color:var(--blue)}button.main{background:var(--hot);border-color:var(--hot);color:light-dark(#fff,#20040f);font-weight:700}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1320px;margin:auto;padding-inline:max(16px,3vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--band);color:#fff;padding-block:26px 0}header .top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(32px,4.4vw,46px)}header p{color:#cbd7f7;max-width:58ch;margin-top:8px}.acts{display:flex;flex-wrap:wrap;gap:10px}
+header button:not(.main){background:transparent;border-color:#6f86c4;color:#fff}header :focus-visible{outline-color:#fff}
+#tabs{display:flex;gap:4px;margin-top:22px;overflow-x:auto}#tabs button{border:0;border-radius:6px 6px 0 0;color:#cbd7f7;white-space:nowrap;flex:none}#tabs button[aria-pressed=true]{background:var(--bg);color:var(--ink);font-weight:700}
+body.drag::after{content:"Drop invoices anywhere";position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#0b1f4be8;color:#fff;font:700 32px "Red Hat Display",sans-serif}
+</style>
+<header><div class="wrap"><div class="top"><div><h1>Invoice to sheet</h1><p>Drop in invoice PDFs, scans or photos. Each one is read, checked and added to the sheet. Anything that looks wrong waits for you.</p></div>
+<div class="acts"><button class="main" id="add">Add invoices</button><button id="samples">Reload samples</button><button id="clear">Clear all</button><input id="file" type="file" accept=".pdf,image/png,image/jpeg,image/webp" multiple hidden aria-label="Choose invoices"></div></div>
+<div id="tabs" role="group" aria-label="Filter invoices"></div></div></header>
+<style>
+#work{display:grid;grid-template-columns:230px minmax(0,1.15fr) minmax(320px,1fr);gap:0;border-bottom:1px solid var(--line)}
+#queue{border-right:1px solid var(--line);padding:14px 14px 14px 0;display:flex;flex-direction:column;gap:4px;max-height:860px;overflow:auto}
+#queue button{display:grid;gap:1px;text-align:left;border-color:transparent;padding:9px 11px;height:auto;font-weight:400;flex:none}#queue button[aria-current=true]{background:var(--tint);border-color:var(--blue)}
+#queue b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#queue span{font-size:14px;color:var(--soft)}#queue .r{color:var(--hot);font-weight:500}
+#page{padding:18px;background:var(--tint);display:flex;flex-direction:column;gap:12px;max-height:860px;overflow:auto}.sheet{position:relative;box-shadow:0 1px 8px #0b1f4b33;background:#fff}.sheet canvas{display:block;width:100%;height:auto}
+.box{position:absolute;border:2px solid #1746b5;background:#1746b51f;border-radius:3px;padding:0;min-height:0;cursor:pointer}.box.bad{border-color:#c9004d;background:#c9004d24}.box.on{box-shadow:0 0 0 4px #1746b555}.box.bad.on{box-shadow:0 0 0 4px #c9004d55}
+#form{padding:18px 0 22px 22px;max-height:860px;overflow:auto}#form h2{font-size:24px;overflow-wrap:anywhere}#form .sub{color:var(--soft);font-size:14px;margin:4px 0 14px;overflow-wrap:anywhere}
+.checks{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:6px}.checks li{padding:9px 12px;border-radius:6px;background:var(--tint)}.checks .stop,.checks .warn{background:var(--hotbg);color:var(--hot);font-weight:500}.checks .note{color:var(--soft)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}.fields label{font-size:14px;color:var(--soft);display:grid;gap:3px}.fields .wide{grid-column:1/-1}
+input:not([type=file]){width:100%;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:0 10px;font-size:16px}input.bad{border:2px solid var(--hot)}
+.go{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}details{border-top:1px solid var(--line);padding-top:6px}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:500}
+.item{display:grid;grid-template-columns:3.2fr 1fr 1.25fr 1.35fr;gap:5px;margin-bottom:5px}.item input{padding:0 6px;font-size:14px}.item span{font-size:13px;color:var(--soft)}
+.empty{grid-column:1/-1;padding:90px 16px;text-align:center}.empty h2{margin-bottom:8px}
+@media(max-width:1000px){#work{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#queue{grid-column:1/-1;flex-direction:row;border:0;border-bottom:1px solid var(--line);padding:12px 0}#queue button{width:200px}}
+@media(max-width:680px){#work{grid-template-columns:minmax(0,1fr)}#page{margin-inline:-16px;max-height:420px;padding:12px 16px;order:3}#form{padding:16px 0;max-height:none}.acts{width:100%}.acts button{flex:1 1 auto}}
+</style>
+<main class="wrap" id="work"><div id="queue" aria-label="Invoices"></div><div id="page"></div><div id="form"></div></main>
+<style>
+#out{padding-block:34px 44px}#out .bar{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:end;margin-bottom:16px}#out h2{font-size:30px}#out .bar p{color:var(--soft);margin-top:4px}.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:15px}th{background:var(--band);color:#fff;text-align:left;font-weight:500;padding:10px 12px;white-space:nowrap}td{padding:10px 12px;border-top:1px solid var(--line);white-space:nowrap}.n{text-align:right;font-variant-numeric:tabular-nums}
+#msg{min-height:24px;color:var(--blue);font-weight:500;margin-top:10px}#sums{display:flex;flex-wrap:wrap;gap:8px 30px;margin-top:14px}#sums b{font:700 22px "Red Hat Display",sans-serif}
+footer{border-top:1px solid var(--line);padding-block:18px 28px;color:var(--soft);font-size:15px}footer p+p{margin-top:4px}
+#key{display:flex;gap:8px;align-items:end;margin-top:12px;max-width:420px}#key label{flex:1;font-size:14px;color:var(--soft)}
+</style>
+<section class="wrap" id="out"><div class="bar"><div><h2>The sheet</h2><p id="count"></p></div><div class="acts"><button class="main" id="send" hidden>Send to Google Sheet</button><button id="xlsx">Download Excel</button><button id="csv">Download CSV</button><button id="copy">Copy for Google Sheets</button></div></div>
+<div class="scroll" id="table" tabindex="0" aria-label="Accepted invoices"></div><div id="sums"></div><div id="key" hidden><label>Access key<input id="appkey" type="password" autocomplete="off"></label></div><p id="msg" role="status"></p></section>
+<footer><div class="wrap"><p>The sample suppliers, addresses and amounts are invented.</p><p id="where">Files are read on this device and are not uploaded.</p></div></footer>
+<script type="module" src="./app.js"></script></body></html>

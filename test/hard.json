@@ -1,0 +1,98 @@
+{
+ "01": {
+  "vendor": "Pixel Orchard",
+  "no": "7F3A2C10-0004",
+  "date": "2026-03-03",
+  "due": "2026-03-03",
+  "po": null,
+  "cur": "USD",
+  "sub": 48,
+  "tax": null,
+  "total": 48,
+  "items": 1
+ },
+ "02": {
+  "vendor": "BLUE HERON MARINE LTD",
+  "no": "BH-3391",
+  "date": "2026-02-14",
+  "due": null,
+  "po": null,
+  "cur": "GBP",
+  "sub": 271.5,
+  "tax": 54.3,
+  "total": 325.8,
+  "items": 2
+ },
+ "03": {
+  "vendor": "Rechenwerk Digital GmbH",
+  "no": "RE-2026-118",
+  "date": "2026-06-05",
+  "due": "2026-06-19",
+  "po": null,
+  "cur": "EUR",
+  "sub": 3662.4,
+  "tax": 695.86,
+  "total": 4358.26,
+  "items": 2
+ },
+ "04": {
+  "vendor": "Selera Catering Sdn Bhd",
+  "no": "SC/0626/77",
+  "date": "2026-06-09",
+  "due": null,
+  "po": "4500091",
+  "cur": "MYR",
+  "sub": 2400,
+  "tax": 192,
+  "total": 2592,
+  "items": 2
+ },
+ "05": {
+  "vendor": "Dana Whitlock",
+  "no": "58",
+  "date": "2026-10-12",
+  "due": "2026-11-11",
+  "po": null,
+  "cur": "USD",
+  "sub": null,
+  "tax": null,
+  "total": 1155,
+  "items": 2
+ },
+ "06": {
+  "vendor": "Wattle Creek Nursery Pty Ltd",
+  "no": "WCN-10442",
+  "date": "2026-01-27",
+  "due": "2026-02-10",
+  "po": "GR-88",
+  "cur": "AUD",
+  "sub": 543.5,
+  "tax": 57.85,
+  "total": 636.35,
+  "items": 2
+ },
+ "07": {
+  "vendor": "Rimal Office Supplies Est.",
+  "no": "10-5567",
+  "date": "2026-09-01",
+  "due": "2026-10-01",
+  "po": null,
+  "cur": "SAR",
+  "sub": 2160,
+  "tax": 324,
+  "total": 2484,
+  "items": 1
+ },
+ "08": {
+  "vendor": "Foundry Lane Coffee Co",
+  "no": "FL20931",
+  "date": "2026-05-01",
+  "due": "2026-05-15",
+  "po": null,
+  "cur": "GBP",
+  "sub": 267.75,
+  "tax": 0,
+  "total": 246.97,
+  "items": 3
+ }
+}
