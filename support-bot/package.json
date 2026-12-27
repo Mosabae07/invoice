@@ -1,0 +1,18 @@
+{
+  "name": "support-bot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node local/serve.js",
+    "test": "node --test test/*.test.js",
+    "accuracy": "node test/score.mjs unseen",
+    "prepare-shop": "node local/prepare.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "onnxruntime-web": "1.31.1"
+  }
+}
